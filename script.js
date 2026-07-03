@@ -7,8 +7,8 @@ window.PH = PH;
 // Foto prodotto scaricate dal Drive e ottimizzate in assets/prodotti/ (nome = ID Drive)
 const driveImg = id => `assets/prodotti/${id}.jpg`;
 
-// Catalogo demo — scope di test: Bambina 6-36 mesi (i dati reali arriveranno dal foglio / gestionale)
-const PRODUCTS = [
+// Catalogo demo (usato come ripiego finché Airtable non è configurato) — Bambina 6-36 mesi
+const DEMO_PRODUCTS = [
   { id: 1, brand: 'Liu Jo',       sku: '161204', name: 'Vestito a fiori in jersey',   price: 18.90, old: 34.90, sizes: ['9M','12M','18M','24M'], tags: ['saldi','novita'], drive: '1FrppKLj_7ZXOZaadpWnd9ytZ04i1e784' },
   { id: 2, brand: 'Twinset',      sku: '161208', name: 'Tutina in ciniglia',          price: 16.50, old: 29.00, sizes: ['6M','9M','12M'],        tags: ['saldi'],          drive: '1GXqAIDh7hRwpzWJB1mk2jhmX--J05nFy' },
   { id: 3, brand: 'Trussardi',    sku: '161215', name: 'Abito jersey con fiocco',      price: 29.90, old: 55.00, sizes: ['12M','18M','24M','36M'], tags: ['saldi','novita'], drive: '1usJ7SSbvq7g61qHUOkOQNVkSf39zY_iR' },
@@ -17,7 +17,10 @@ const PRODUCTS = [
   { id: 6, brand: 'Diadora',      sku: '161237', name: 'Completo due pezzi a pois',     price: 19.90, old: 35.00, sizes: ['9M','12M','18M','24M','36M'], tags: ['saldi'],     drive: '1P8hVHD6blHNa1T705QvlJ46y4P2YbZVe' },
   { id: 7, brand: 'Bikkembergs',  sku: '161244', name: 'Salopette in jeans morbido',   price: 17.90, old: null,  sizes: ['18M'],                 tags: ['novita'],         drive: '1GXYxrc8R99htZzPVxYVQUdpNdXxXFPwX' },
   { id: 8, brand: 'John Richmond', sku: '161250', name: 'Cardigan in cotone',          price: 14.90, old: 26.00, sizes: ['6M','9M','12M','18M'],  tags: ['saldi'],          drive: '1nj4xquJ3hRPQKxgn_XxTYD326yirmOmz' },
-].map(p => ({ ...p, img: p.drive ? driveImg(p.drive) : null }));
+].map(p => ({ ...p, cat: 'bambina', img: p.drive ? driveImg(p.drive) : null }));
+
+// Catalogo attivo: parte dal demo, poi viene sostituito dai dati reali di Airtable (se configurati)
+let PRODUCTS = DEMO_PRODUCTS;
 
 const fmt = n => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const FREE_SHIP = 49;
@@ -34,6 +37,7 @@ function matchesFilter(p) {
   if (activeFilter === 'all') return true;
   if (activeFilter === 'saldi') return p.tags.includes('saldi');
   if (activeFilter === 'novita') return p.tags.includes('novita');
+  if (['neonato', 'bambina', 'bambino'].includes(activeFilter)) return p.cat === activeFilter;
   return true;
 }
 function matchesSearch(p) {
@@ -54,7 +58,6 @@ function renderProducts() {
     const tags = [];
     if (lastPiece) tags.push('<span class="tag tag-last">Ultimo pezzo</span>');
     if (p.tags.includes('novita')) tags.push('<span class="tag">Novità</span>');
-    tags.push('<span class="tag tag-count">1/6</span>');
     const media = p.img
       ? `<img class="card-img" src="${p.img}" alt="${p.brand} ${p.name}" onerror="this.style.display='none';this.insertAdjacentHTML('afterend', window.PH)">`
       : PH;
@@ -69,8 +72,8 @@ function renderProducts() {
         <button class="card-add" data-add="${p.id}">Aggiungi al carrello</button>
       </div>
       <div class="card-body">
-        <div class="card-brand">${p.brand}</div>
-        <div class="card-sku">Cod. ${p.sku}</div>
+        <div class="card-brand">${p.brand || ''}</div>
+        ${p.sku ? `<div class="card-sku">Cod. ${p.sku}</div>` : ''}
         <div class="card-tags">${tags.join('')}</div>
         <div class="card-name">${p.name}</div>
         <div class="card-price">
@@ -147,8 +150,9 @@ document.getElementById('cartClose').addEventListener('click', closeCart);
 cartOverlay.addEventListener('click', closeCart);
 
 function addToCart(id) {
-  const prod = PRODUCTS.find(p => p.id === id);
-  const row = cart.find(c => c.id === id);
+  const prod = PRODUCTS.find(p => String(p.id) === String(id));
+  if (!prod) return;
+  const row = cart.find(c => String(c.id) === String(id));
   if (row) row.qty++;
   else cart.push({ ...prod, qty: 1 });
   renderCart();
@@ -157,19 +161,19 @@ function addToCart(id) {
 
 grid.addEventListener('click', e => {
   const addBtn = e.target.closest('[data-add]');
-  if (addBtn) { addToCart(Number(addBtn.dataset.add)); openCart(); }
+  if (addBtn) { addToCart(addBtn.dataset.add); openCart(); }
   const wish = e.target.closest('.wish');
   if (wish) wish.classList.toggle('is-on');
 });
 
 function changeQty(id, d) {
-  const row = cart.find(c => c.id === id);
+  const row = cart.find(c => String(c.id) === String(id));
   if (!row) return;
   row.qty += d;
-  if (row.qty <= 0) cart = cart.filter(c => c.id !== id);
+  if (row.qty <= 0) cart = cart.filter(c => String(c.id) !== String(id));
   renderCart();
 }
-function removeItem(id) { cart = cart.filter(c => c.id !== id); renderCart(); }
+function removeItem(id) { cart = cart.filter(c => String(c.id) !== String(id)); renderCart(); }
 
 function renderCart() {
   const count = cart.reduce((s, c) => s + c.qty, 0);
@@ -210,9 +214,9 @@ cartItemsEl.addEventListener('click', e => {
   const inc = e.target.closest('[data-inc]');
   const dec = e.target.closest('[data-dec]');
   const rm = e.target.closest('[data-rm]');
-  if (inc) changeQty(Number(inc.dataset.inc), 1);
-  if (dec) changeQty(Number(dec.dataset.dec), -1);
-  if (rm) removeItem(Number(rm.dataset.rm));
+  if (inc) changeQty(inc.dataset.inc, 1);
+  if (dec) changeQty(dec.dataset.dec, -1);
+  if (rm) removeItem(rm.dataset.rm);
 });
 
 document.getElementById('checkoutBtn').addEventListener('click', () => {
@@ -253,6 +257,83 @@ function initMap() {
 }
 initMap();
 
+/* ---------- CATALOGO DA AIRTABLE (con fallback demo) ---------- */
+const CFG = window.APEMAIA_CONFIG || {};
+
+function normCat(v) {
+  const s = (v || '').toString().trim().toLowerCase();
+  if (s.startsWith('neonat')) return 'neonato';
+  if (s.includes('femm')) return 'bambina';
+  if (s.includes('masch')) return 'bambino';
+  if (s.endsWith('a')) return 'bambina';   // bambina
+  if (s.endsWith('o')) return 'bambino';   // bambino
+  return 'bambina';
+}
+
+function mapAirtable(records) {
+  return records.map(rec => {
+    const f = rec.fields || {};
+    const price = parseFloat(String(f['Prezzo'] ?? '').replace(',', '.')) || 0;
+    const oldRaw = parseFloat(String(f['Prezzo pieno'] ?? f['Prezzo listino'] ?? '').replace(',', '.'));
+    const old = (oldRaw && oldRaw > price) ? oldRaw : null;
+    const sizes = f['Taglie']
+      ? String(f['Taglie']).split(/[,;/]+/).map(s => s.trim()).filter(Boolean)
+      : [];
+    const att = Array.isArray(f['Foto']) ? f['Foto'][0] : null;
+    const img = att ? ((att.thumbnails && att.thumbnails.large && att.thumbnails.large.url) || att.url) : null;
+    const created = rec.createdTime ? new Date(rec.createdTime).getTime() : 0;
+    const isNew = f['Novità'] === true || (created && (Date.now() - created) < 21 * 24 * 3600 * 1000);
+    const tags = [];
+    if (old) tags.push('saldi');
+    if (isNew) tags.push('novita');
+    return {
+      id: rec.id,
+      brand: String(f['Marca'] || '').trim(),
+      name: String(f['Modello'] || f['Nome'] || 'Prodotto').trim(),
+      sku: String(f['Codice'] || '').trim(),
+      cat: normCat(f['Categoria']),
+      sizes: sizes.length ? sizes : ['Unica'],
+      price, old, tags, img,
+      available: f['Disponibile'] !== false
+    };
+  }).filter(p => p.available);
+}
+
+async function fetchCatalog() {
+  const a = CFG.airtable || {};
+  let url, opts = {};
+  if (CFG.mockUrl) {
+    url = CFG.mockUrl;
+  } else if (a.token && a.baseId) {
+    url = `https://api.airtable.com/v0/${a.baseId}/${encodeURIComponent(a.table || 'Prodotti')}?pageSize=100`;
+    opts = { headers: { Authorization: `Bearer ${a.token}` } };
+  } else {
+    return null; // non configurato → resta il demo
+  }
+  const res = await fetch(url, opts);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  return mapAirtable(data.records || []);
+}
+
+async function loadCatalog() {
+  try {
+    const prods = await fetchCatalog();
+    if (prods) {                 // configurato: usa i dati reali (anche se vuoto)
+      PRODUCTS = prods;
+      renderProducts();
+    }
+  } catch (e) {
+    console.warn('Catalogo Airtable non disponibile, mostro il demo:', e.message);
+  }
+}
+
 /* ---------- INIT ---------- */
-renderProducts();
+renderProducts();   // mostra subito il demo
 renderCart();
+loadCatalog();      // poi sostituisce con i dati reali se configurati
+
+const _refresh = Number(CFG.refreshSeconds) || 0;
+if (_refresh > 0 && ((CFG.airtable && CFG.airtable.token && CFG.airtable.baseId) || CFG.mockUrl)) {
+  setInterval(loadCatalog, _refresh * 1000);
+}

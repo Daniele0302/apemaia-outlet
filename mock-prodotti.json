@@ -1,0 +1,88 @@
+{
+  "records": [
+    {
+      "id": "rec01",
+      "createdTime": "2026-06-20T10:00:00.000Z",
+      "fields": {
+        "Categoria": "Neonato",
+        "Marca": "Liu Jo",
+        "Modello": "Tutina a fiori in cotone",
+        "Taglie": "3M, 6M, 9M, 12M",
+        "Prezzo": 18.90,
+        "Prezzo pieno": 34.90,
+        "Novità": true,
+        "Disponibile": true,
+        "Foto": [{ "url": "assets/prodotti/1FrppKLj_7ZXOZaadpWnd9ytZ04i1e784.jpg", "thumbnails": { "large": { "url": "assets/prodotti/1FrppKLj_7ZXOZaadpWnd9ytZ04i1e784.jpg" } } }]
+      }
+    },
+    {
+      "id": "rec02",
+      "createdTime": "2026-06-18T10:00:00.000Z",
+      "fields": {
+        "Categoria": "Bambina",
+        "Marca": "Twinset",
+        "Modello": "Vestito a quadri con volant",
+        "Taglie": "2A, 3A, 4A",
+        "Prezzo": 29.00,
+        "Prezzo pieno": 49.00,
+        "Disponibile": true,
+        "Foto": [{ "url": "assets/prodotti/1GXqAIDh7hRwpzWJB1mk2jhmX--J05nFy.jpg", "thumbnails": { "large": { "url": "assets/prodotti/1GXqAIDh7hRwpzWJB1mk2jhmX--J05nFy.jpg" } } }]
+      }
+    },
+    {
+      "id": "rec03",
+      "createdTime": "2026-06-27T10:00:00.000Z",
+      "fields": {
+        "Categoria": "Bambino",
+        "Marca": "Barrow",
+        "Modello": "Felpa con stampa orsetto",
+        "Taglie": "8A",
+        "Prezzo": 39.90,
+        "Novità": true,
+        "Disponibile": true,
+        "Foto": [{ "url": "assets/prodotti/1P8hVHD6blHNa1T705QvlJ46y4P2YbZVe.jpg", "thumbnails": { "large": { "url": "assets/prodotti/1P8hVHD6blHNa1T705QvlJ46y4P2YbZVe.jpg" } } }]
+      }
+    },
+    {
+      "id": "rec04",
+      "createdTime": "2026-06-10T10:00:00.000Z",
+      "fields": {
+        "Categoria": "Bambina",
+        "Marca": "Monnalisa",
+        "Modello": "Abito elegante a pois",
+        "Taglie": "4A, 5A, 6A, 7A",
+        "Prezzo": 45.00,
+        "Prezzo pieno": 79.00,
+        "Disponibile": true,
+        "Foto": [{ "url": "assets/prodotti/1IPFo_Gn7c4X1WHldBxlkl-QQ8AaTLiRP.jpg", "thumbnails": { "large": { "url": "assets/prodotti/1IPFo_Gn7c4X1WHldBxlkl-QQ8AaTLiRP.jpg" } } }]
+      }
+    },
+    {
+      "id": "rec05",
+      "createdTime": "2026-06-15T10:00:00.000Z",
+      "fields": {
+        "Categoria": "Neonato",
+        "Marca": "Mayoral",
+        "Modello": "Completo maglia e pantalone",
+        "Taglie": "6M, 9M, 12M, 18M",
+        "Prezzo": 24.00,
+        "Disponibile": true,
+        "Foto": [{ "url": "assets/prodotti/1sEEDyuh3vBRg2aw9SNrRR8ZWRREIUQIc.jpg", "thumbnails": { "large": { "url": "assets/prodotti/1sEEDyuh3vBRg2aw9SNrRR8ZWRREIUQIc.jpg" } } }]
+      }
+    },
+    {
+      "id": "rec06",
+      "createdTime": "2026-06-05T10:00:00.000Z",
+      "fields": {
+        "Categoria": "Bambino",
+        "Marca": "Diadora",
+        "Modello": "Tuta sportiva in felpa",
+        "Taglie": "6A, 8A, 10A, 12A",
+        "Prezzo": 34.90,
+        "Prezzo pieno": 59.90,
+        "Disponibile": true,
+        "Foto": [{ "url": "assets/prodotti/1W__RoDQO07AAZqO0j7HZmPpiEh3uQYPS.jpg", "thumbnails": { "large": { "url": "assets/prodotti/1W__RoDQO07AAZqO0j7HZmPpiEh3uQYPS.jpg" } } }]
+      }
+    }
+  ]
+}

@@ -66,8 +66,9 @@
     <nav class="nav" id="mainNav">
       <div class="container nav-inner">
         <a href="#prodotti" class="nav-link" data-filter="novita">Novità</a>
-        <a href="#prodotti" class="nav-link" data-filter="all">Bambina</a>
-        <a href="#prodotti" class="nav-link" data-filter="all">Neonato</a>
+        <a href="#prodotti" class="nav-link" data-filter="bambina">Bambina</a>
+        <a href="#prodotti" class="nav-link" data-filter="bambino">Bambino</a>
+        <a href="#prodotti" class="nav-link" data-filter="neonato">Neonato</a>
         <a href="#prodotti" class="nav-link nav-sale" data-filter="saldi">Saldi</a>
         <a href="#chisiamo" class="nav-link">Chi siamo</a>
         <a href="#contatti" class="nav-link">Contatti</a>
@@ -136,12 +137,14 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Selezione</span>
-          <h2>Bambina · 6&ndash;36 mesi</h2>
+          <span class="eyebrow">Catalogo</span>
+          <h2>I nostri prodotti</h2>
         </div>
         <div class="filters" id="filters">
           <button class="filter-chip is-active" data-filter="all">Tutti</button>
-          <button class="filter-chip" data-filter="novita">Novità</button>
+          <button class="filter-chip" data-filter="neonato">Neonato</button>
+          <button class="filter-chip" data-filter="bambina">Bambina</button>
+          <button class="filter-chip" data-filter="bambino">Bambino</button>
           <button class="filter-chip" data-filter="saldi">Saldi</button>
         </div>
       </div>
@@ -242,8 +245,9 @@
       <div class="footer-col">
         <h4>Negozio</h4>
         <a href="#prodotti" data-filter="novita">Novità</a>
-        <a href="#prodotti" data-filter="all">Bambina</a>
-        <a href="#prodotti" data-filter="all">Neonato</a>
+        <a href="#prodotti" data-filter="bambina">Bambina</a>
+        <a href="#prodotti" data-filter="bambino">Bambino</a>
+        <a href="#prodotti" data-filter="neonato">Neonato</a>
         <a href="#prodotti" data-filter="saldi">Saldi</a>
       </div>
       <div class="footer-col">
@@ -286,6 +290,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
