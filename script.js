@@ -309,7 +309,8 @@ function mapAirtable(records) {
       cat: normCat(g('Categoria')),
       sizes: sizes.length ? sizes : ['Unica'],
       price, old, tags, img,
-      available: g('Disponibile') !== false
+      // Nascosto se "Venduto" è spuntato; mostrato per default. Compatibile con "Disponibile=false".
+      available: g('Venduto', 'Nascondi', 'Esaurito', 'Non disponibile') !== true && g('Disponibile') !== false
     };
   }).filter(p => p.available);
 }
