@@ -270,31 +270,46 @@ function normCat(v) {
   return 'bambina';
 }
 
+// Lettura campi tollerante: ignora maiuscole/spazi e accetta alcuni nomi alternativi
+function fieldGetter(fields) {
+  const map = {};
+  Object.keys(fields || {}).forEach(k => { map[k.toLowerCase().trim()] = fields[k]; });
+  return (...names) => {
+    for (const n of names) {
+      const v = map[n.toLowerCase().trim()];
+      if (v !== undefined && v !== '') return v;
+    }
+    return undefined;
+  };
+}
+
 function mapAirtable(records) {
   return records.map(rec => {
-    const f = rec.fields || {};
-    const price = parseFloat(String(f['Prezzo'] ?? '').replace(',', '.')) || 0;
-    const oldRaw = parseFloat(String(f['Prezzo pieno'] ?? f['Prezzo listino'] ?? '').replace(',', '.'));
+    const g = fieldGetter(rec.fields);
+    const price = parseFloat(String(g('Prezzo', 'Prezzo di vendita') ?? '').replace(',', '.')) || 0;
+    const oldRaw = parseFloat(String(g('Prezzo pieno', 'Prezzo listino', 'Prezzo intero', 'Prezzo scontato') ?? '').replace(',', '.'));
     const old = (oldRaw && oldRaw > price) ? oldRaw : null;
-    const sizes = f['Taglie']
-      ? String(f['Taglie']).split(/[,;/]+/).map(s => s.trim()).filter(Boolean)
+    const taglieRaw = g('Taglie', 'Taglia', 'Misure');
+    const sizes = taglieRaw
+      ? String(taglieRaw).split(/[,;/]+/).map(s => s.trim()).filter(Boolean)
       : [];
-    const att = Array.isArray(f['Foto']) ? f['Foto'][0] : null;
+    const fotoRaw = g('Foto', 'Immagine', 'Foto del capo', 'Foto prodotto');
+    const att = Array.isArray(fotoRaw) ? fotoRaw[0] : null;
     const img = att ? ((att.thumbnails && att.thumbnails.large && att.thumbnails.large.url) || att.url) : null;
     const created = rec.createdTime ? new Date(rec.createdTime).getTime() : 0;
-    const isNew = f['Novità'] === true || (created && (Date.now() - created) < 21 * 24 * 3600 * 1000);
+    const isNew = g('Novità', 'Novita') === true || (created && (Date.now() - created) < 21 * 24 * 3600 * 1000);
     const tags = [];
     if (old) tags.push('saldi');
     if (isNew) tags.push('novita');
     return {
       id: rec.id,
-      brand: String(f['Marca'] || '').trim(),
-      name: String(f['Modello'] || f['Nome'] || 'Prodotto').trim(),
-      sku: String(f['Codice'] || '').trim(),
-      cat: normCat(f['Categoria']),
+      brand: String(g('Marca', 'Brand') || '').trim(),
+      name: String(g('Modello', 'Nome', 'Nome prodotto') || 'Prodotto').trim(),
+      sku: String(g('Codice', 'SKU') || '').trim(),
+      cat: normCat(g('Categoria')),
       sizes: sizes.length ? sizes : ['Unica'],
       price, old, tags, img,
-      available: f['Disponibile'] !== false
+      available: g('Disponibile') !== false
     };
   }).filter(p => p.available);
 }
