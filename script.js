@@ -316,17 +316,9 @@ function mapAirtable(records) {
 }
 
 async function fetchCatalog() {
-  const a = CFG.airtable || {};
-  let url, opts = {};
-  if (CFG.mockUrl) {
-    url = CFG.mockUrl;
-  } else if (a.token && a.baseId) {
-    url = `https://api.airtable.com/v0/${a.baseId}/${encodeURIComponent(a.table || 'Prodotti')}?pageSize=100`;
-    opts = { headers: { Authorization: `Bearer ${a.token}` } };
-  } else {
-    return null; // non configurato → resta il demo
-  }
-  const res = await fetch(url, opts);
+  const url = CFG.mockUrl || CFG.catalogUrl;
+  if (!url) return null; // non configurato → resta il demo
+  const res = await fetch(url);
   if (!res.ok) throw new Error('HTTP ' + res.status);
   const data = await res.json();
   return mapAirtable(data.records || []);
@@ -350,6 +342,6 @@ renderCart();
 loadCatalog();      // poi sostituisce con i dati reali se configurati
 
 const _refresh = Number(CFG.refreshSeconds) || 0;
-if (_refresh > 0 && ((CFG.airtable && CFG.airtable.token && CFG.airtable.baseId) || CFG.mockUrl)) {
+if (_refresh > 0 && (CFG.catalogUrl || CFG.mockUrl)) {
   setInterval(loadCatalog, _refresh * 1000);
 }

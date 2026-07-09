@@ -1,83 +1,59 @@
-# Collegare il catalogo ad Airtable
+# Collegare il catalogo (Airtable + ponte sicuro)
 
-Guida da fare **una volta sola** (la fai tu, Daniele — non la proprietaria).
-Alla fine: la proprietaria aggiunge prodotti da un semplice modulo sull'iPhone e
-il sito si aggiorna da solo.
+Guida da fare **una volta sola** (la fai tu, Daniele). Alla fine la proprietaria
+aggiunge prodotti da un semplice modulo sull'iPhone e il sito si aggiorna da solo.
+
+Architettura: **Airtable** (dati + foto) → **Cloudflare Worker** (ponte che nasconde
+il token) → **sito** (legge dal ponte). Il token non finisce mai nel sito pubblico.
 
 ---
 
-## 1. Crea la base Airtable
+## 1. Base Airtable — ✅ già fatta
+Base `ApeMaia`, tabella `Prodotti`, campi: Foto (Attachment), Categoria (single
+select: Neonato/Bambina/Bambino), Marca, Taglie, Prezzo, Prezzo pieno, Venduto
+(checkbox), Novità (checkbox), Codice, Modello. Base ID: `appFXwwQgVei2al1T`.
 
-1. Vai su [airtable.com](https://airtable.com) e registrati (gratis).
-2. Crea una nuova **base** vuota, chiamala `ApeMaia`.
-3. Rinomina la prima tabella in **`Prodotti`**.
-4. Crea questi campi con **esattamente** questi nomi (le maiuscole contano):
+## 2. Token di sola lettura — ✅ già fatto
+Creato su [airtable.com/create/tokens](https://airtable.com/create/tokens) con scope
+`data.records:read` e accesso alla sola base `ApeMaia`. **Questo token va messo nel
+Worker (passo 4), NON nel sito.**
 
-| Campo | Tipo Airtable | Obbligatorio | Note |
-|---|---|---|---|
-| `Foto` | Attachment (Allegato) | ✅ | la foto del capo |
-| `Categoria` | Single select | ✅ | opzioni: `Neonato`, `Bambina`, `Bambino` |
-| `Marca` | Single select o testo | ✅ | es. Liu Jo, Twinset… |
-| `Modello` | Single line text | ✅ | nome del capo, es. "Vestito a fiori" |
-| `Taglie` | Single line text | ✅ | separate da virgola, es. `6M, 9M, 12M` |
-| `Prezzo` | Number / Currency | ✅ | prezzo di vendita (in €) |
-| `Prezzo pieno` | Number / Currency | ⬜ | **solo se in saldo**: il prezzo prima dello sconto |
-| `Disponibile` | Checkbox | ⬜ | se lo togli, il capo sparisce dal sito |
-| `Novità` | Checkbox | ⬜ | forza il tag "Novità" (comunque è automatico per 21 giorni) |
-| `Codice` | Single line text | ⬜ | codice interno, se vuoi mostrarlo |
+## 3. Modulo per la proprietaria
+Nella tabella `Prodotti`: in alto **Forms** (o crea una vista Form) → trascina i campi
+Foto, Categoria, Marca, Modello, Taglie, Prezzo, Prezzo pieno → **Share form** → copia
+il link. **Quel link si manda alla proprietaria** (lo apre dall'iPhone, nessun account).
 
-> Il sito capisce da solo: **categoria** (dal campo Categoria), **saldo** (se c'è
-> `Prezzo pieno` maggiore del `Prezzo`, calcola lo sconto % e lo mette in "Saldi"),
-> **novità** (flag manuale oppure automatico se aggiunto da meno di 21 giorni),
-> **ultimo pezzo** (se c'è una sola taglia).
+## 4. Crea il ponte (Cloudflare Worker)
+1. Registrati gratis su [dash.cloudflare.com](https://dash.cloudflare.com).
+2. **Workers & Pages** → **Create** → **Create Worker** → dai un nome (es. `apemaia-catalogo`) → **Deploy**.
+3. **Edit code** → incolla tutto il contenuto di `proxy/airtable-worker.js` → **Deploy**.
+4. **Settings → Variables and Secrets** → aggiungi:
+   - `AIRTABLE_TOKEN` = il token `pat...` (tipo **Secret / Encrypt**)
+   - `AIRTABLE_BASE` = `appFXwwQgVei2al1T` (tipo Text)
+   - `AIRTABLE_TABLE` = `Prodotti` (tipo Text)
+   → **Deploy** di nuovo.
+5. Copia l'**indirizzo del Worker** (tipo `https://apemaia-catalogo.<tuo>.workers.dev`).
+   Aprendolo nel browser devi vedere il JSON dei prodotti.
 
-## 2. Crea il modulo per la proprietaria
-
-1. Nella tabella `Prodotti`, in basso a sinistra crea una nuova vista di tipo **Form**.
-2. Trascina nel form i campi: Foto, Categoria, Marca, Modello, Taglie, Prezzo,
-   Prezzo pieno. (Lascia fuori Disponibile/Novità/Codice o mettili opzionali.)
-3. Metti etichette semplici (es. Foto → "Foto del capo").
-4. In alto: **Share form** → copia il link.
-5. **Quel link è ciò che mandi alla proprietaria.** Lei lo apre sull'iPhone,
-   compila e carica la foto: nessun account, nessun login.
-
-## 3. Crea il token di sola lettura
-
-1. Vai su [airtable.com/create/tokens](https://airtable.com/create/tokens).
-2. **Create token** → nome `apemaia-sito`.
-3. Scopes: aggiungi **`data.records:read`** (solo lettura, niente scrittura).
-4. Access: aggiungi **solo la base `ApeMaia`**.
-5. Crea e **copia il token** (inizia con `pat...`).
-
-## 4. Collega il sito
-
-1. Ti serve anche il **Base ID**: apri [airtable.com/api](https://airtable.com/api),
-   scegli la base `ApeMaia`; il Base ID inizia con `app...`.
-2. Apri il file **`config.js`** e compila:
-   ```js
-   airtable: {
-     token:  "patXXXXXXXX...",   // il token del passo 3
-     baseId: "appXXXXXXXX...",   // il Base ID
-     table:  "Prodotti"
-   }
-   ```
-3. Salva, poi da terminale nella cartella del sito:
-   ```
-   git add config.js && git commit -m "Collega catalogo Airtable" && git push
-   ```
-4. Dopo ~1 minuto il sito pubblicato mostra i prodotti reali e si aggiorna da solo.
+## 5. Collega il sito
+Apri `config.js` e metti l'indirizzo del Worker in `catalogUrl`:
+```js
+catalogUrl: "https://apemaia-catalogo.xxxx.workers.dev",
+```
+Poi:
+```
+git add config.js && git commit -m "Collega catalogo" && git push
+```
+Dopo ~1 minuto il sito mostra i prodotti reali e si aggiorna da solo.
 
 ---
 
 ## Come lavora la proprietaria (da qui in poi)
-
-Apre il link del modulo → aggiunge il capo con foto → invia. Entro un minuto il
-prodotto è online, nella categoria giusta, con eventuale badge sconto. Per togliere
-un capo venduto: togli la spunta `Disponibile` (o cancella la riga in Airtable).
+Apre il link del modulo → aggiunge il capo con foto → invia. Entro un minuto è online,
+nella categoria giusta, con eventuale badge sconto. Per togliere un capo venduto:
+spunta **Venduto** (o cancella la riga).
 
 ## Note
-
-- Il token è di **sola lettura**: anche se visibile nel codice, nessuno può
-  modificare i tuoi dati, solo leggere il catalogo (che è comunque pubblico).
-- Le foto sono ospitate da Airtable: nessuna gestione manuale di file.
-- Finché `config.js` è vuoto, il sito mostra i prodotti di esempio.
+- Il token sta **solo** dentro Cloudflare, mai nel sito pubblico.
+- Le foto sono ospitate da Airtable: nessun file da gestire a mano.
+- Finché `config.js → catalogUrl` è vuoto, il sito mostra i prodotti di esempio.
